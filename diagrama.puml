@@ -1,0 +1,65 @@
+@startuml Padrão Command - Sistema de Transferência Bancária
+
+interface Comando {
+    + executar() : void
+    + desfazer() : void
+}
+
+class DepositarComando {
+    - conta : ContaBancaria
+    - valor : double
+    + DepositarComando(conta : ContaBancaria, valor : double)
+    + executar() : void
+    + desfazer() : void
+}
+
+class SacarComando {
+    - conta : ContaBancaria
+    - valor : double
+    + SacarComando(conta : ContaBancaria, valor : double)
+    + executar() : void
+    + desfazer() : void
+}
+
+class TransferirComando {
+    - origem : ContaBancaria
+    - destino : ContaBancaria
+    - valor : double
+    + TransferirComando(origem : ContaBancaria, destino : ContaBancaria, valor : double)
+    + executar() : void
+    + desfazer() : void
+}
+
+class ContaBancaria {
+    - titular : String
+    - saldo : double
+    + ContaBancaria(titular : String, saldoInicial : double)
+    + depositar(valor : double) : void
+    + sacar(valor : double) : void
+    + getSaldo() : double
+    + getTitular() : String
+}
+
+class CaixaEletronico {
+    - historico : Deque<Comando>
+    + executar(comando : Comando) : void
+    + desfazerUltima() : void
+    + totalOperacoes() : int
+}
+
+Comando <|.. DepositarComando
+Comando <|.. SacarComando
+Comando <|.. TransferirComando
+
+DepositarComando o--> ContaBancaria
+SacarComando o--> ContaBancaria
+TransferirComando o--> ContaBancaria
+
+CaixaEletronico ..> Comando : invoca
+
+note right of Comando : Command — define\na interface\npara operações
+note right of CaixaEletronico : Invoker — executa e\narmazena comandos\npara desfazer
+note bottom of ContaBancaria : Receiver — executa\na lógica de negócio
+note left of TransferirComando : Concrete Command —\ncapscula a operação\ne como desfazê-la
+
+@enduml
